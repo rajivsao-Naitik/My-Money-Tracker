@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#153b35">
+<meta name="description" content="Private offline personal expense tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>My Money Tracker</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#18332f;background:#f4f7f5;--green:#176b57;--line:#dce6e1;--muted:#657873}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}header{background:#153b35;color:white;padding:22px 18px 18px}header small{opacity:.8}h1{margin:4px 0;font-size:25px}.wrap{max-width:760px;margin:auto;padding:14px}.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;color:#24443d;padding:10px 13px;border-radius:10px}.tabs button.active,.primary{background:var(--green);color:white;border-color:var(--green)}button{font:inherit;cursor:pointer}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #18332f08}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#f0f5f2;border-radius:11px;padding:12px;min-width:0}.metric small{color:var(--muted)}.metric strong{display:block;font-size:21px;margin-top:4px;overflow-wrap:anywhere}.muted{color:var(--muted)}small{font-size:12px}label{display:block;font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #cbd9d2;border-radius:9px;background:white;font:inherit;color:#18332f}button.primary,button.secondary{padding:11px 14px;border-radius:9px;border:1px solid var(--line)}button.primary{border-color:var(--green)}button.secondary{background:#f2f6f3;color:#24443d}.full{width:100%;margin-top:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.entry{padding:11px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.bar{height:8px;background:#e8efeb;border-radius:20px;overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:#249879}.hidden{display:none!important}.danger{color:#b04444}.progressline{margin:13px 0}.footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}.notice{background:#fff7e6;border:1px solid #f0dfb8;padding:10px;border-radius:10px;font-size:12px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding:0"><small>PRIVATE • OFFLINE PERSONAL FINANCE</small><h1>My Money Tracker</h1><div style="opacity:.85;font-size:13px">Your money. Your control.</div></div></header>
+<main class="wrap">
+<div class="notice">Your transactions stay in this browser on this phone. No bank connection and no cloud upload. Export a backup regularly.</div>
+<nav class="tabs" id="tabs"><button class="active" data-tab="dashboard">Dashboard</button><button data-tab="add">Add entry</button><button data-tab="budgets">Budgets</button><button data-tab="reports">Reports</button><button data-tab="goals">Goals</button><button data-tab="settings">Backup</button></nav>
+<section id="dashboard">
+<div class="row"><b>Monthly overview</b><input id="dashMonth" type="month" style="max-width:155px"></div>
+<div class="grid" style="margin-top:10px">
+<div class="metric"><small>Income</small><strong id="income">₹0</strong></div><div class="metric"><small>Expenses</small><strong id="expenses">₹0</strong></div><div class="metric"><small>Investments</small><strong id="investments">₹0</strong></div><div class="metric"><small>Surplus after investments</small><strong id="surplus">₹0</strong></div>
+</div>
+<div class="card" style="margin-top:12px"><div class="row"><b>Savings rate</b><b id="rate">0%</b></div><div class="bar"><span id="ratebar" style="width:0%"></span></div><small class="muted">Surplus = income − expenses − investments.</small></div>
+<div class="card"><b>Expense categories</b><div id="categories" class="muted" style="margin-top:12px">No expenses recorded.</div></div>
+<div class="card"><div class="row"><b>Recent transactions</b><button class="secondary" data-go="add">+ Add</button></div><div id="recent"></div></div>
+<div class="card"><b>Budget status</b><div id="budgetSummary" class="muted" style="margin-top:10px">No budgets set.</div></div>
+</section>
+<section id="add" class="hidden">
+<div class="card"><b>Record transaction</b><div class="grid" style="margin-top:10px"><button class="primary" data-type="expense">Expense</button><button class="secondary" data-type="income">Income</button><button class="secondary" data-type="investment">Investment</button></div>
+<label>Amount (₹)</label><input id="amount" type="number" min=".01" step=".01" placeholder="e.g. 500">
+<label>Category</label><select id="category"></select>
+<label>Date</label><input id="date" type="date">
+<label>Description (optional)</label><input id="note" maxlength="100" placeholder="e.g. Grocery shopping">
+<button class="primary full" id="save">Save transaction</button><p id="message" class="muted" style="font-size:12px"></p></div>
+<div class="card"><b>Transaction history</b><label>Search</label><input id="search" placeholder="Search category or description"><label>Filter</label><select id="filter"><option value="all">All transactions</option><option value="expense">Expenses</option><option value="income">Income</option><option value="investment">Investments</option></select><div id="history"></div></div>
+</section>
+<section id="budgets" class="hidden">
+<div class="card"><b>Set monthly category budget</b><label>Month</label><input id="budgetMonth" type="month"><label>Category</label><select id="budgetCategory"></select><label>Limit (₹)</label><input id="budgetAmount" type="number" min="1" placeholder="e.g. 10000"><button id="saveBudget" class="primary full">Save budget</button></div>
+<div class="card"><b>Budget performance</b><div id="budgetList"></div></div>
+</section>
+<section id="reports" class="hidden">
+<div class="card"><b>Reports</b><label>Report period</label><select id="reportType"><option value="monthly">Monthly</option><option value="annual">Annual</option></select><input id="reportPeriod" type="month" style="margin-top:8px"><button id="generate" class="primary full">Generate report</button></div>
+<div class="card"><b>Summary</b><div id="reportOutput" class="muted" style="margin-top:10px">Choose a period and generate a report.</div></div>
+</section>
+<section id="goals" class="hidden">
+<div class="card"><b>Savings goals</b><label>Goal name</label><input id="goalName" placeholder="Emergency fund"><label>Target amount (₹)</label><input id="goalTarget" type="number" min="1"><label>Already saved (₹)</label><input id="goalSaved" type="number" min="0" value="0"><button id="addGoal" class="primary full">Create goal</button></div>
+<div class="card"><b>Your goals</b><div id="goalList"></div></div>
+</section>
+<section id="settings" class="hidden">
+<div class="card"><b>Backup & restore</b><p class="muted" style="font-size:13px">Backups are files saved to your phone. Restoring a backup replaces the current tracker data.</p><button id="exportJson" class="primary full">Download full backup (JSON)</button><button id="exportCsv" class="secondary full">Export transactions (CSV)</button><label style="margin-top:18px">Restore backup (JSON)</label><input id="restore" type="file" accept="application/json,.json"><button id="clear" class="secondary full">Delete all tracker data</button></div>
+<div class="card"><b>Privacy</b><p class="muted" style="font-size:13px">This app does not send your financial data to a server. Data is stored in this browser's local storage. Clearing browser data, uninstalling/resetting the browser, or changing phones can erase it. Keep JSON backups.</p></div>
+</section>
+<div class="footer">My Money Tracker • Offline after first installation • ₹ INR</div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), KEY='my-money-tracker-v1';
+const cats={expense:['Food & dining','Groceries','Household','Transport','Fuel','Electricity & bills','Rent & maintenance','Shopping','Healthcare','Entertainment','Travel','Personal care','Family','Education','Miscellaneous'],income:['Salary','Professional income','Other income','Interest','Refund'],investment:['Mutual funds / SIP','Stocks','PPF / EPF','Fixed deposit','Gold / SGB','Other investment']};
+let db={transactions:[],budgets:{},goals:[]},type='expense';
+const dateNow=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},monthNow=()=>dateNow().slice(0,7),money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2}),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){alert('Phone storage is full or unavailable. Export a backup.');return false}}
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.transactions))db={...db,...d}}catch(e){}}
+function sum(a,t){return a.filter(x=>x.type===t).reduce((s,x)=>s+x.amount,0)}
+function byMonth(x,m){return x.date.startsWith(m)}
+function setType(t){type=t;document.querySelectorAll('[data-type]').forEach(b=>{b.className=b.dataset.type===t?'primary':'secondary'});$('category').innerHTML=cats[t].map(c=>`<option>${esc(c)}</option>`).join('')}
+function show(tab){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='dashboard')render();if(tab==='add')history();if(tab==='budgets')budgets();if(tab==='goals')goals()}
+function row(t){return `<div class="entry row"><div style="min-width:0"><b style="font-size:14px">${esc(t.note||t.category)}</b><div class="muted" style="font-size:11px">${esc(t.date)} · ${esc(t.category)} · ${t.type}</div></div><div style="text-align:right;white-space:nowrap"><b class="${t.type==='expense'?'danger':''}">${t.type==='expense'?'-':t.type==='income'?'+':'↗'}${money(t.amount)}</b><button data-del="${t.id}" class="muted" style="display:block;margin-left:auto;border:0;background:none;font-size:11px;padding:3px">Delete</button></div></div>`}
+function render(){let m=$('dashMonth').value||monthNow(),a=db.transactions.filter(x=>byMonth(x,m)),i=sum(a,'income'),e=sum(a,'expense'),v=sum(a,'investment'),s=i-e-v;$('income').textContent=money(i);$('expenses').textContent=money(e);$('investments').textContent=money(v);$('surplus').textContent=money(s);$('rate').textContent=(i?s/i*100:0).toFixed(1)+'%';$('ratebar').style.width=Math.max(0,Math.min(100,i?s/i*100:0))+'%';
+let g={};a.filter(x=>x.type==='expense').forEach(x=>g[x.category]=(g[x.category]||0)+x.amount);let entries=Object.entries(g).sort((x,y)=>y[1]-x[1]);$('categories').innerHTML=entries.length?entries.map(([c,n])=>`<div class="progressline"><div class="row"><span>${esc(c)}</span><b>${money(n)}</b></div><div class="bar"><span style="width:${e?n/e*100:0}%"></span></div></div>`).join(''):'No expenses recorded.';
+$('recent').innerHTML=a.slice().sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id).slice(0,5).map(row).join('')||'<p class="muted">No transactions this month.</p>';let bs=Object.entries(db.budgets).filter(([k])=>k.startsWith(m+'|'));$('budgetSummary').innerHTML=bs.length?bs.map(([k,n])=>{let c=k.split('|')[1],u=g[c]||0;return `<p>${esc(c)}: ${money(u)} / ${money(n)} ${u>n?'<b class="danger">Over budget</b>':''}</p>`}).join(''):'No budgets set.'}
+function history(){let q=$('search').value.toLowerCase(),f=$('filter').value,a=db.transactions.filter(x=>(f==='all'||x.type===f)&&(`${x.note} ${x.category}`).toLowerCase().includes(q)).sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);$('history').innerHTML=a.map(row).join('')||'<p class="muted">No transactions found.</p>'}
+function budgets(){let m=$('budgetMonth').value||monthNow(),a=db.transactions.filter(x=>byMonth(x,m)&&x.type==='expense'),bs=Object.entries(db.budgets).filter(([k])=>k.startsWith(m+'|'));$('budgetList').innerHTML=bs.length?bs.map(([k,n])=>{let c=k.split('|')[1],u=a.filter(x=>x.category===c).reduce((s,x)=>s+x.amount,0),p=u/n*100;return `<div class="progressline"><div class="row"><b>${esc(c)}</b><span>${money(u)} / ${money(n)}</span></div><div class="bar"><span style="width:${Math.min(100,p)}%;background:${p>100?'#c45c53':''}"></span></div><div class="row muted" style="font-size:11px"><span>${p.toFixed(0)}% used</span><button data-bdel="${esc(k)}" style="border:0;background:none">Remove</button></div></div>`}).join(''):'<p class="muted">No budgets for this month.</p>'}
+function goals(){ $('goalList').innerHTML=db.goals.length?db.goals.map(g=>`<div class="progressline"><div class="row"><b>${esc(g.name)}</b><button data-gdel="${g.id}" style="border:0;background:none">Remove</button></div><div class="row muted" style="font-size:12px"><span>${money(g.saved)} saved</span><span>Target ${money(g.target)}</span></div><div class="bar"><span style="width:${Math.min(100,g.saved/g.target*100)}%"></span></div><div class="row"><small class="muted">${Math.min(100,g.saved/g.target*100).toFixed(1)}% complete</small><button data-gadd="${g.id}" class="secondary" style="font-size:12px;padding:5px 8px">+ Add savings</button></div></div>`).join(''):'<p class="muted">No goals created.</p>'}
+function report(){let annual=$('reportType').value==='annual',v=$('reportPeriod').value||monthNow(),yr=v.slice(0,4),a=db.transactions.filter(x=>annual?x.date.startsWith(yr):byMonth(x,v)),i=sum(a,'income'),e=sum(a,'expense'),n=sum(a,'investment'),s=i-e-n,g={};a.filter(x=>x.type==='expense').forEach(x=>g[x.category]=(g[x.category]||0)+x.amount);let html=`<p class="muted">${annual?'Year':'Month'}: ${esc(annual?yr:v)}</p><div class="grid">${[['Income',i],['Expenses',e],['Investments',n],['Surplus',s]].map(([k,x])=>`<div class="metric"><small>${k}</small><strong>${money(x)}</strong></div>`).join('')}</div><p><b>Net savings rate: ${i?(s/i*100).toFixed(1):0}%</b></p><h4>Expense categories</h4>${Object.entries(g).sort((x,y)=>y[1]-x[1]).map(([c,x])=>`<div class="row entry"><span>${esc(c)}</span><b>${money(x)}</b></div>`).join('')||'No expenses recorded.'}`;
+if(annual){html+='<h4>Month-wise breakdown</h4>';for(let j=1;j<=12;j++){let m=String(j).padStart(2,'0'),z=a.filter(x=>x.date.slice(5,7)===m);html+=`<div class="row entry"><span>${new Date(Number(yr),j-1).toLocaleString('en-IN',{month:'short'})}</span><small>Income ${money(sum(z,'income'))} · Expense ${money(sum(z,'expense'))}</small></div>`}}$('reportOutput').innerHTML=html}
+function download(name,content,mime){let u=URL.createObjectURL(new Blob([content],{type:mime})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+$('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.go)show(b.dataset.go);if(b.dataset.type)setType(b.dataset.type);if(b.dataset.del&&confirm('Delete this transaction?')){db.transactions=db.transactions.filter(x=>String(x.id)!==b.dataset.del);save();render();history()}if(b.dataset.bdel){delete db.budgets[b.dataset.bdel];save();budgets();render()}if(b.dataset.gdel){db.goals=db.goals.filter(x=>String(x.id)!==b.dataset.gdel);save();goals()}if(b.dataset.gadd){let g=db.goals.find(x=>String(x.id)===b.dataset.gadd),n=Number(prompt('Amount to add (₹)'));if(g&&n>0){g.saved+=n;save();goals()}}});
+$('save').onclick=()=>{let n=Number($('amount').value),d=$('date').value;if(!(n>0)||!d){$('message').textContent='Enter a valid amount and date.';return}db.transactions.push({id:Date.now(),type,amount:n,category:$('category').value,date:d,note:$('note').value.trim()});save();$('amount').value='';$('note').value='';$('message').textContent='Saved successfully.';render();history()};
+$('saveBudget').onclick=()=>{let n=Number($('budgetAmount').value),m=$('budgetMonth').value;if(!(n>0)||!m){alert('Enter a month and valid budget amount.');return}db.budgets[m+'|'+$('budgetCategory').value]=n;save();budgets();render();$('budgetAmount').value=''};
+$('addGoal').onclick=()=>{let name=$('goalName').value.trim(),target=Number($('goalTarget').value),saved=Number($('goalSaved').value||0);if(!name||!(target>0)||saved<0){alert('Enter valid goal details.');return}db.goals.push({id:Date.now(),name,target,saved});save();$('goalName').value='';$('goalTarget').value='';$('goalSaved').value='0';goals()};
+$('search').oninput=history;$('filter').onchange=history;$('dashMonth').onchange=render;$('budgetMonth').onchange=budgets;$('generate').onclick=report;
+$('reportType').onchange=()=>{$('reportPeriod').type=$('reportType').value==='annual'?'number':'month';$('reportPeriod').value=$('reportType').value==='annual'?String(new Date().getFullYear()):monthNow()};
+$('exportJson').onclick=()=>download('my-money-backup.json',JSON.stringify(db,null,2),'application/json');
+$('exportCsv').onclick=()=>{let rows=[['Date','Type','Category','Description','Amount'],...db.transactions.map(x=>[x.date,x.type,x.category,x.note,x.amount])];download('my-money-transactions.csv',rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
+$('restore').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.transactions)||!d.budgets||!Array.isArray(d.goals))throw 0;if(confirm('Replace current data with this backup?')){db=d;save();render();history();budgets();goals();alert('Backup restored.')}}catch(x){alert('Invalid backup file.')}e.target.value=''};
+$('clear').onclick=()=>{if(confirm('Permanently delete all transactions, budgets and goals on this phone? Export a backup first.')){db={transactions:[],budgets:{},goals:[]};save();render();history();budgets();goals()}};
+$('dashMonth').value=monthNow();$('budgetMonth').value=monthNow();$('reportPeriod').value=monthNow();$('date').value=dateNow();$('budgetCategory').innerHTML=cats.expense.map(x=>`<option>${esc(x)}</option>`).join('');load();setType('expense');render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body></html>
