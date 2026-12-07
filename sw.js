@@ -1,5 +1,5 @@
 
-const CACHE = 'rajiv-family-finance-v2';
+const CACHE = 'rajiv-family-finance-v3';
 
 const FILES = [
   './',
