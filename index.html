@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b32">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Rajiv Family Finance</title>
+<style>
+:root{--green:#173b32;--green2:#246b55;--bg:#f4f6f3;--card:#fff;--ink:#17231e;--muted:#68756f;--line:#e1e8e3;--red:#b33b36;--amber:#93621b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:#fff;padding:22px 16px 18px}header h1{margin:0;font-size:22px}header p{margin:5px 0 0;color:#d6e6df;font-size:13px}
+main{max-width:900px;margin:auto;padding:14px 14px 40px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:10px 0 14px;position:sticky;top:0;background:var(--bg);z-index:3}
+.tabs button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--green);padding:10px 13px;border-radius:22px;font-weight:650}
+.tabs button.active{background:var(--green);color:#fff;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #1b3a2c08}
+.metric small,.muted{color:var(--muted)}.metric strong{display:block;font-size:21px;margin-top:4px;overflow-wrap:anywhere}
+h2{font-size:18px;margin:8px 0 12px}h3{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #ccd8d0;border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:68px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{cursor:pointer;font:inherit}
+.primary{background:var(--green);color:white;border:0;border-radius:10px;padding:12px 15px;font-weight:700;width:100%;margin-top:13px}
+.secondary{background:#edf3ef;color:var(--green);border:1px solid #d5e2da;border-radius:9px;padding:8px 10px;font-weight:650}
+.danger{background:#fff1f0;color:var(--red);border:1px solid #f0d1cf;border-radius:9px;padding:8px 10px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.itemtop{display:flex;justify-content:space-between;gap:10px}.itemtop strong{overflow-wrap:anywhere}
+.pill{font-size:11px;background:#edf3ef;color:var(--green);padding:3px 8px;border-radius:20px;display:inline-block;margin:4px 4px 0 0}
+.hidden{display:none!important}.bar{height:8px;background:#e8eee9;border-radius:9px;overflow:hidden;margin-top:5px}.bar span{display:block;height:100%;background:var(--green2)}
+.notice{font-size:12px;color:var(--muted);line-height:1.5}.empty{color:var(--muted);padding:16px 0;text-align:center}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#17231e;color:white;padding:10px 15px;border-radius:20px;display:none;z-index:10}
+</style>
+</head>
+<body>
+<header><h1>Rajiv Family Finance</h1><p>Daily expenses · Investments · Income · Net worth</p>
+<button id="installApp" class="secondary" style="margin-top:12px;display:none">＋ Install app on phone</button></header>
+<main>
+<nav class="tabs" aria-label="Sections">
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="expenses">Expenses</button><button data-tab="investments">Investments</button><button data-tab="income">Income</button><button data-tab="assets">Assets</button><button data-tab="backup">Backup</button>
+</nav>
+<section id="dashboard">
+<div class="grid">
+<div class="card metric"><small>This month's expenses</small><strong id="mExpense">₹0</strong></div>
+<div class="card metric"><small>This month's investments</small><strong id="mInvest">₹0</strong></div>
+<div class="card metric"><small>This month's income</small><strong id="mIncome">₹0</strong></div>
+<div class="card metric"><small>Net worth (assets − liabilities)</small><strong id="netWorth">₹0</strong></div>
+</div>
+<div class="card"><h2>Monthly snapshot</h2><div id="snapshot" class="muted">Add transactions to see your monthly summary.</div></div>
+<div class="card"><h2>Asset overview</h2><div id="assetOverview" class="muted">Add current asset values in the Assets section.</div></div>
+<div class="card"><h2>Recent activity</h2><div id="recent"></div></div>
+<p class="notice">Amounts entered as expenses and investments are cash flows. Asset values are your current holdings. Do not add the same investment transaction as a new asset purchase and again as an expense.</p>
+</section>
+
+<section id="expenses" class="hidden">
+<div class="card"><h2 id="expenseTitle">Add expense</h2><form id="expenseForm">
+<input type="hidden" id="expenseId">
+<label>Description</label><input id="expenseDesc" required placeholder="e.g. Groceries, electricity bill">
+<div class="row"><div><label>Amount (₹)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required></div><div><label>Date</label><input id="expenseDate" type="date" required></div></div>
+<div class="row"><div><label>Category</label><select id="expenseCategory"><option>Groceries</option><option>Household</option><option>Medical</option><option>Baby – Naitik</option><option>Utilities / Bills</option><option>Transport / Fuel</option><option>Shopping</option><option>Eating Out</option><option>House Construction</option><option>Education</option><option>Entertainment</option><option>Travel</option><option>Insurance</option><option>Other</option></select></div><div><label>Paid by</label><select id="expenseOwner"><option>Self</option><option>Wife</option><option>Joint</option></select></div></div>
+<label>Notes (optional)</label><input id="expenseNotes" placeholder="Additional details">
+<button class="primary" type="submit">Save expense</button><div class="actions"><button type="button" class="secondary hidden" id="expenseCancel">Cancel edit</button></div>
+</form></div>
+<div class="card"><h2>Expense history</h2><div class="row"><div><label>Month filter</label><input id="expenseFilter" type="month"></div><div><label>Search</label><input id="expenseSearch" placeholder="Search expenses"></div></div><div id="expenseList"></div></div>
+</section>
+
+<section id="investments" class="hidden">
+<div class="card"><h2 id="investmentTitle">Record investment</h2><form id="investmentForm">
+<input type="hidden" id="investmentId">
+<label>Investment / scheme name</label><input id="investmentName" required placeholder="e.g. Nifty 50 Index Fund, Reliance">
+<div class="row"><div><label>Amount invested (₹)</label><input id="investmentAmount" type="number" min="0.01" step="0.01" required></div><div><label>Date</label><input id="investmentDate" type="date" required></div></div>
+<div class="row"><div><label>Type</label><select id="investmentType"><option>Mutual Fund</option><option>Direct Stocks</option><option>NPS</option><option>Fixed Deposit</option><option>SGB / Gold</option><option>Bonds</option><option>Insurance / Endowment</option><option>Other</option></select></div><div><label>Mode</label><select id="investmentMode"><option>SIP</option><option>Lump sum</option><option>Recurring deposit</option><option>Contribution</option></select></div></div>
+<div class="row"><div><label>Owner</label><select id="investmentOwner"><option>Self</option><option>Wife</option><option>Naitik</option><option>Joint</option></select></div><div><label>Platform / institution</label><select id="investmentPlatform"><option>Groww</option><option>IIFL</option><option>NPS</option><option>Bank</option><option>ICICI Prudential</option><option>Other</option></select></div></div>
+<label>Notes (optional)</label><input id="investmentNotes" placeholder="Folio, quantity, remarks">
+<button class="primary" type="submit">Save investment</button><div class="actions"><button type="button" class="secondary hidden" id="investmentCancel">Cancel edit</button></div>
+</form></div>
+<div class="card"><h2>Investment contributions</h2><div class="row"><div><label>Month filter</label><input id="investmentFilter" type="month"></div><div><label>Search</label><input id="investmentSearch" placeholder="Search investments"></div></div><div id="investmentList"></div></div>
+</section>
+
+<section id="income" class="hidden">
+<div class="card"><h2 id="incomeTitle">Add income</h2><form id="incomeForm"><input type="hidden" id="incomeId">
+<label>Income source</label><input id="incomeSource" required placeholder="Salary, consultation, other">
+<div class="row"><div><label>Amount (₹)</label><input id="incomeAmount" type="number" min="0.01" step="0.01" required></div><div><label>Date</label><input id="incomeDate" type="date" required></div></div>
+<div class="row"><div><label>Received by</label><select id="incomeOwner"><option>Self</option><option>Wife</option><option>Joint</option></select></div><div><label>Type</label><select id="incomeType"><option>Salary</option><option>Professional income</option><option>Business</option><option>Interest / Dividend</option><option>Other</option></select></div></div>
+<button class="primary" type="submit">Save income</button><div class="actions"><button type="button" class="secondary hidden" id="incomeCancel">Cancel edit</button></div></form></div>
+<div class="card"><h2>Income history</h2><div id="incomeList"></div></div>
+</section>
+
+<section id="assets" class="hidden">
+<div class="card"><h2 id="assetTitle">Add / update an asset</h2><form id="assetForm"><input type="hidden" id="assetId">
+<label>Asset name</label><input id="assetName" required placeholder="e.g. NPS Tier 1, Bank FD, Mutual fund portfolio">
+<div class="row"><div><label>Current value (₹)</label><input id="assetValue" type="number" min="0" step="0.01" required></div><div><label>As of date</label><input id="assetDate" type="date" required></div></div>
+<div class="row"><div><label>Asset type</label><select id="assetType"><option>Mutual Funds</option><option>Stocks</option><option>NPS</option><option>Fixed Deposit</option><option>SGB / Gold</option><option>Bonds</option><option>Insurance / Endowment</option><option>Cash / Savings</option><option>Property</option><option>Other</option></select></div><div><label>Owner</label><select id="assetOwner"><option>Self</option><option>Wife</option><option>Naitik</option><option>Joint</option></select></div></div>
+<label>Institution / notes</label><input id="assetNotes" placeholder="Bank, broker, account nickname">
+<button class="primary" type="submit">Save asset value</button><div class="actions"><button type="button" class="secondary hidden" id="assetCancel">Cancel edit</button></div></form></div>
+<div class="card"><h2>Current assets</h2><div id="assetList"></div></div>
+<div class="card"><h2>Liabilities</h2><form id="liabilityForm"><label>Liability name</label><input id="liabilityName" required placeholder="e.g. Home loan"><div class="row"><div><label>Outstanding (₹)</label><input id="liabilityValue" type="number" min="0" step="0.01" required></div><div><label>As of date</label><input id="liabilityDate" type="date" required></div></div><button class="primary" type="submit">Add liability</button></form><div id="liabilityList"></div></div>
+</section>
+
+<section id="backup" class="hidden">
+<div class="card"><h2>Backup & restore</h2><p>All records are saved in this browser on this device. Export a backup regularly, especially before changing phones or clearing browser data.</p><div class="actions"><button class="secondary" id="exportJson">Download full backup (JSON)</button><button class="secondary" id="exportCsv">Download transactions (CSV)</button></div>
+<label>Restore from a previous JSON backup</label><input id="importFile" type="file" accept="application/json">
+<hr><h3>Data controls</h3><button class="danger" id="clearAll">Delete all app data</button><p class="notice">This app does not connect to your bank, Groww, IIFL, NPS or insurance accounts. Enter or update values manually. The data is stored locally in this browser, not synced across devices.</p></div>
+</section>
+</main><div id="toast"></div>
+<script>
+const KEY='rajiv-family-finance-v1';
+const today=()=>new Date().toISOString().slice(0,10);
+const monthNow=()=>today().slice(0,7);
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{expenses:[],investments:[],income:[],assets:[],liabilities:[]}}catch(e){return {expenses:[],investments:[],income:[],assets:[],liabilities:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function val(id){const el=document.getElementById(id);return el?el.value:''}
+function set(id,v){document.getElementById(id).value=v??''}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',1900)}
+function sum(arr){return arr.reduce((a,x)=>a+Number(x.amount||x.value||0),0)}
+function showTab(name){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==name));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function itemHtml(x,kind){let amount=kind==='assets'||kind==='liabilities'?x.value:x.amount;let detail=kind==='expenses'?`${x.category} · ${x.owner||''}`:kind==='investments'?`${x.type} · ${x.mode} · ${x.owner} · ${x.platform}`:kind==='income'?`${x.type} · ${x.owner}`:kind==='assets'?`${x.type} · ${x.owner} · ${x.notes||''}`:'';return `<div class="item"><div class="itemtop"><div><strong>${esc(x.name||x.desc||x.source)}</strong><div class="muted" style="font-size:12px">${esc(x.date||'')} · ${esc(detail)}</div>${x.notes&&kind!=='assets'?`<div class="muted" style="font-size:12px">${esc(x.notes)}</div>`:''}</div><strong>${money(amount)}</strong></div><div class="actions"><button class="secondary" onclick="editRecord('${kind}','${x.id}')">Edit</button><button class="danger" onclick="deleteRecord('${kind}','${x.id}')">Delete</button></div></div>`}
+function list(kind,target,filter=''){let arr=db[kind]||[];if(filter)arr=arr.filter(x=>(x.date||'').startsWith(filter));let search=val(kind+'Search')?.toLowerCase();if(search)arr=arr.filter(x=>JSON.stringify(x).toLowerCase().includes(search));arr=[...arr].sort((a,b)=>(b.date||'').localeCompare(a.date||''));document.getElementById(target).innerHTML=arr.length?arr.map(x=>itemHtml(x,kind)).join(''):'<div class="empty">No records yet.</div>'}
+function resetForm(kind){let f=document.getElementById(kind+'Form');f.reset();set(kind+'Id','');document.getElementById(kind+'Cancel').classList.add('hidden');let titles={expense:'Add expense',investment:'Record investment',income:'Add income',asset:'Add / update an asset'};document.getElementById(kind+'Title').textContent=titles[kind];if(kind==='expense')set('expenseDate',today());if(kind==='investment')set('investmentDate',today());if(kind==='income')set('incomeDate',today());if(kind==='asset')set('assetDate',today())}
+function editRecord(kind,recordId){let x=db[kind].find(r=>r.id===recordId);if(!x)return;let map={expenses:{id:'expenseId',desc:'expenseDesc',amount:'expenseAmount',date:'expenseDate',category:'expenseCategory',owner:'expenseOwner',notes:'expenseNotes'},investments:{id:'investmentId',name:'investmentName',amount:'investmentAmount',date:'investmentDate',type:'investmentType',mode:'investmentMode',owner:'investmentOwner',platform:'investmentPlatform',notes:'investmentNotes'},income:{id:'incomeId',source:'incomeSource',amount:'incomeAmount',date:'incomeDate',owner:'incomeOwner',type:'incomeType'},assets:{id:'assetId',name:'assetName',value:'assetValue',date:'assetDate',type:'assetType',owner:'assetOwner',notes:'assetNotes'}};let m=map[kind];Object.keys(m).forEach(k=>set(m[k],x[k]));document.getElementById(kind+'Cancel').classList.remove('hidden');document.getElementById(kind+'Title').textContent='Edit record';showTab(kind==='expenses'?'expenses':kind==='investments'?'investments':kind==='income'?'income':'assets');window.scrollTo({top:0,behavior:'smooth'})}
+function deleteRecord(kind,recordId){if(confirm('Delete this record?')){db[kind]=db[kind].filter(x=>x.id!==recordId);save();toast('Record deleted')}}
+function bindForm(kind,fields){document.getElementById(kind+'Form').onsubmit=e=>{e.preventDefault();let record={id:val(kind+'Id')||id()};fields.forEach(k=>record[k]=val(kind+k[0].toUpperCase()+k.slice(1)));if(kind==='expenses')record.desc=val('expenseDesc');if(kind==='investments')record.name=val('investmentName');if(kind==='income')record.source=val('incomeSource');if(kind==='assets')record.name=val('assetName');let storeKey={expense:'expenses',investment:'investments',income:'income',asset:'assets'}[kind];let arr=db[storeKey],idx=arr.findIndex(x=>x.id===record.id);if(idx>=0)arr[idx]=record;else arr.push(record);save();resetForm(kind);toast('Saved successfully')};document.getElementById(kind+'Cancel').onclick=()=>resetForm(kind)}
+bindForm('expense',['amount','date','category','owner','notes']);
+bindForm('investment',['amount','date','type','mode','owner','platform','notes']);
+bindForm('income',['amount','date','owner','type']);
+bindForm('asset',['value','date','type','owner','notes']);
+document.getElementById('expenseForm').addEventListener('submit',()=>{});
+document.getElementById('liabilityForm').onsubmit=e=>{e.preventDefault();db.liabilities.push({id:id(),name:val('liabilityName'),value:Number(val('liabilityValue')),date:val('liabilityDate')||today()});save();e.target.reset();toast('Liability saved')};
+function render(){let m=monthNow(),ex=db.expenses.filter(x=>x.date?.startsWith(m)),iv=db.investments.filter(x=>x.date?.startsWith(m)),inc=db.income.filter(x=>x.date?.startsWith(m));document.getElementById('mExpense').textContent=money(sum(ex));document.getElementById('mInvest').textContent=money(sum(iv));document.getElementById('mIncome').textContent=money(sum(inc));document.getElementById('netWorth').textContent=money(sum(db.assets)-sum(db.liabilities));let net=sum(inc)-sum(ex)-sum(iv);document.getElementById('snapshot').innerHTML=`<div>Income: <b>${money(sum(inc))}</b></div><div>Expenses: <b>${money(sum(ex))}</b></div><div>Investments: <b>${money(sum(iv))}</b></div><hr><div>Income remaining after expenses & investments: <b>${money(net)}</b></div>`;let by={};db.assets.forEach(a=>by[a.type]=(by[a.type]||0)+Number(a.value));document.getElementById('assetOverview').innerHTML=Object.keys(by).length?Object.entries(by).map(([k,v])=>`<div style="margin:8px 0"><div class="itemtop"><span>${esc(k)}</span><b>${money(v)}</b></div><div class="bar"><span style="width:${sum(db.assets)?v/sum(db.assets)*100:0}%"></span></div></div>`).join(''):'No assets entered.';let all=[...db.expenses.map(x=>({...x,kind:'Expense',label:x.desc,amt:x.amount})),...db.investments.map(x=>({...x,kind:'Investment',label:x.name,amt:x.amount})),...db.income.map(x=>({...x,kind:'Income',label:x.source,amt:x.amount}))].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,6);document.getElementById('recent').innerHTML=all.length?all.map(x=>`<div class="itemtop item"><div><b>${esc(x.label)}</b><div class="muted" style="font-size:12px">${esc(x.date)} · ${x.kind}</div></div><b>${money(x.amt)}</b></div>`).join(''):'<div class="empty">No transactions yet.</div>';list('expenses','expenseList',val('expenseFilter'));list('investments','investmentList',val('investmentFilter'));list('income','incomeList');list('assets','assetList');document.getElementById('liabilityList').innerHTML=db.liabilities.length?db.liabilities.map(x=>`<div class="itemtop item"><div><b>${esc(x.name)}</b><div class="muted">${esc(x.date)}</div></div><b>${money(x.value)}</b><button class="danger" onclick="deleteRecord('liabilities','${x.id}')">Delete</button></div>`).join(''):'<div class="empty">No liabilities entered.</div>'}
+['expenseFilter','investmentFilter','expenseSearch','investmentSearch'].forEach(k=>document.getElementById(k).addEventListener('input',render));
+document.getElementById('assetDate').value=today();document.getElementById('liabilityDate').value=today();
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+document.getElementById('exportJson').onclick=()=>download('rajiv-family-finance-backup.json',JSON.stringify(db,null,2),'application/json');
+document.getElementById('exportCsv').onclick=()=>{let rows=[['Section','Date','Name','Category / Type','Amount','Owner','Notes']];[['Expense','expenses','desc','category'],['Investment','investments','name','type'],['Income','income','source','type']].forEach(([label,k,n,c])=>db[k].forEach(x=>rows.push([label,x.date,x[n],x[c],x.amount,x.owner,x.notes||''])));let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('rajiv-finance-transactions.csv',csv,'text/csv')};
+document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!['expenses','investments','income','assets','liabilities'].every(k=>Array.isArray(data[k])))throw Error();if(confirm('Restore backup? This replaces the data currently in this browser.')){db=data;save();toast('Backup restored')}}catch(err){alert('This backup file is not valid for this app.')}e.target.value=''};
+document.getElementById('clearAll').onclick=()=>{if(confirm('Permanently delete all locally saved app data? Export a backup first if needed.')){db={expenses:[],investments:[],income:[],assets:[],liabilities:[]};save();toast('All data cleared')}};
+render();resetForm('expense');resetForm('investment');resetForm('income');resetForm('asset');
+// PWA installation and offline cache
+let deferredInstall=null;
+const installBtn=document.getElementById('installApp');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;installBtn.style.display='inline-block'});
+installBtn.addEventListener('click',async()=>{if(!deferredInstall){toast('Use Chrome menu > Add to Home screen');return;}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;installBtn.style.display='none'});
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')) {
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>
